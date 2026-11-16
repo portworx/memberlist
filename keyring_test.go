@@ -217,3 +217,27 @@ func TestKeyring_ConcurrentAddUseRemove(t *testing.T) {
 		t.Fatalf("Expected 2 keys but have %d", len(keyring.GetKeys()))
 	}
 }
+
+func TestKeyring_RemoveAllKeys(t *testing.T) {
+	keyring, err := NewKeyring([][]byte{TestKeys[1]}, TestKeys[0])
+	if err != nil {
+		t.Fatalf("err: %s", err)
+	}
+
+	before := keyring.GetKeys()
+	keyring.RemoveAllKeys()
+	if len(keyring.GetKeys()) != 0 || keyring.GetPrimaryKey() != nil {
+		t.Fatalf("Expected an empty keyring, have %v", keyring.GetKeys())
+	}
+	if len(before) != 2 {
+		t.Fatalf("earlier GetKeys result was modified: %v", before)
+	}
+
+	// The emptied ring can be filled again
+	if err := keyring.AddKey(TestKeys[2]); err != nil {
+		t.Fatalf("err: %s", err)
+	}
+	if !bytes.Equal(keyring.GetPrimaryKey(), TestKeys[2]) {
+		t.Fatalf("Expected %v as primary, have %v", TestKeys[2], keyring.GetPrimaryKey())
+	}
+}

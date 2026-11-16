@@ -138,6 +138,17 @@ func (k *Keyring) RemoveKey(key []byte) error {
 	return nil
 }
 
+// RemoveAllKeys empties the keyring, which disables encryption. The caller
+// must make sure no peer still depends on it: with GossipVerifyOutgoing on,
+// messages would go out unencrypted, and with GossipVerifyIncoming on, peers'
+// encrypted messages could no longer be read.
+func (k *Keyring) RemoveAllKeys() {
+	k.l.Lock()
+	defer k.l.Unlock()
+
+	k.keys = make([][]byte, 0)
+}
+
 // installKeys will replace the keys with a new set of keys. The key indicated
 // by primaryKey will be installed as the new primary key. The caller must hold
 // the keyring lock.
